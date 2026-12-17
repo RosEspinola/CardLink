@@ -37,7 +37,7 @@ function badge(url) {
 }
 
 // ---------- Photos ----------
-function shrink(file, max = 800) {
+function shrink(file, max = 800, type = 'image/jpeg') {
   return new Promise(resolve => {
     const img = new Image();
     img.onload = () => {
@@ -46,7 +46,7 @@ function shrink(file, max = 800) {
       canvas.width = img.width * scale;
       canvas.height = img.height * scale;
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL('image/jpeg', 0.8));
+      resolve(canvas.toDataURL(type, 0.8));
     };
     img.src = URL.createObjectURL(file);
   });

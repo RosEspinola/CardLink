@@ -23,7 +23,15 @@ const SAMPLE = { name: 'Rosilito E. Espinola', tag: 'BSCS Student, Northwest Sam
   ['NWSSU Student Portal', 'https://student.nwssu-aims.ph/signin']] };
 function row(l = {}) {
   const d = document.createElement('div'); d.className = 'row';
-  d.innerHTML = `<input placeholder="Label" value="${esc(l.label)}"><input placeholder="https://" value="${esc(l.url)}"><button class="btn alt" type="button" aria-label="Remove link">✕</button>`;
+  d.dataset.icon = l.icon || ''; d.dataset.iconData = '';
+  d.innerHTML = `<input placeholder="Label" value="${esc(l.label)}"><input placeholder="https://" value="${esc(l.url)}">
+    <label class="pick" title="Add an icon image"><span>${l.icon ? `<img src="${esc(l.icon)}" alt="">` : '+'}</span><input type="file" accept="image/*" hidden></label>
+    <button class="btn alt" type="button" aria-label="Remove link">✕</button>`;
+  d.querySelector('[type=file]').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    d.dataset.iconData = await shrink(f, 128, 'image/png');       // small PNG keeps transparent logos
+    d.querySelector('.pick span').innerHTML = `<img src="${d.dataset.iconData}" alt="">`;
+  };
   d.querySelector('button').onclick = () => d.remove(); $('#links').append(d);
 }
 function showOld() {
@@ -44,7 +52,7 @@ if (slug) {
 $('#save').onclick = async () => {
   $('#msg').innerHTML = ''; $('#save').disabled = true;
   try {
-    const links = [...document.querySelectorAll('#links .row')].map(r => { const i = r.querySelectorAll('input'); return { label: i[0].value, url: i[1].value.trim() }; }).filter(l => l.url);
+    const links = [...document.querySelectorAll('#links .row')].map(r => { const i = r.querySelectorAll('input'); return { label: i[0].value, url: i[1].value.trim(), icon: r.dataset.icon, iconData: r.dataset.iconData }; }).filter(l => l.url);
     const af = $('#avatar').files[0], gf = [...$('#gal').files].slice(0, 6);
     const d = await api(slug ? 'PUT' : 'POST', '/api/profile', {
       slug, pin: $('#pin').value, full_name: $('#name').value, tagline: $('#tag').value, bio: $('#bio').value,

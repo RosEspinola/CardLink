@@ -22,8 +22,19 @@ const clean = b => ({
   full_name: s(b.full_name, 80), tagline: s(b.tagline, 120), bio: s(b.bio, 600),
   email: s(b.email, 120), phone: s(b.phone, 40),
   links: (b.links || []).filter(l => /^https?:\/\//i.test(l.url)).slice(0, 10)
-    .map(l => ({ label: s(l.label, 40) || 'Link', url: s(l.url, 300) }))
+    .map(l => ({ label: s(l.label, 40) || 'Link', url: s(l.url, 300), icon: l.icon, iconData: l.iconData }))
 });
+
+// Upload each link's new icon, or keep the old one if it is already in our storage
+const OURS = '/storage/v1/object/public/' + BUCKET + '/';
+async function withIcons(links, slug) {
+  const out = [];
+  for (const l of links) {
+    const icon = (await upload(l.iconData, slug)) || (String(l.icon || '').includes(OURS) ? s(l.icon, 400) : undefined);
+    out.push({ label: l.label, url: l.url, ...(icon && { icon }) });
+  }
+  return out;
+}
 
 module.exports = async (req, res) => {
   try {
@@ -54,7 +65,7 @@ module.exports = async (req, res) => {
       const avatar_url = await upload(b.avatar, slug);
       const gallery = [];
       for (const g of (b.gallery || []).slice(0, 6)) { const u = await upload(g, slug); if (u) gallery.push(u); }
-      const { error } = await db.from('profiles').insert({ ...f, slug, avatar_url, gallery, edit_pin_hash: hash(b.pin) });
+      const { error } = await db.from('profiles').insert({ ...f, links: await withIcons(f.links, slug), slug, avatar_url, gallery, edit_pin_hash: hash(b.pin) });
       if (error) throw error;
       return res.json({ slug });
     }
@@ -65,7 +76,7 @@ module.exports = async (req, res) => {
       const gallery = (b.keep || []).filter(u => p.gallery.includes(u));
       for (const g of b.gallery || []) { if (gallery.length >= 6) break; const u = await upload(g, p.slug); if (u) gallery.push(u); }
       const avatar_url = (await upload(b.avatar, p.slug)) || p.avatar_url;
-      const { error } = await db.from('profiles').update({ ...f, gallery, avatar_url, updated_at: new Date().toISOString() }).eq('id', p.id);
+      const { error } = await db.from('profiles').update({ ...f, links: await withIcons(f.links, p.slug), gallery, avatar_url, updated_at: new Date().toISOString() }).eq('id', p.id);
       if (error) throw error;
       return res.json({ slug: p.slug });
     }

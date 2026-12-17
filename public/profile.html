@@ -21,10 +21,11 @@
 
     // ---------- Small pieces of the page ----------
 
+    // Your own icon image wins; otherwise the logo is chosen from the link
     function renderLinks(links) {
       return links.map(l => `
         <a class="link" href="${esc(l.url)}" target="_blank" rel="noopener">
-          <b>${badge(l.url)}</b>${esc(l.label)}
+          <b>${l.icon ? `<img src="${esc(l.icon)}" alt="">` : badge(l.url)}</b>${esc(l.label)}
         </a>`).join('');
     }
 
