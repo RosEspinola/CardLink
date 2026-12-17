@@ -19,6 +19,10 @@
     // The profile name comes from the address: /p/ros-espinola-0ed8
     const slug = location.pathname.split('/').pop();
 
+    // Cards made by CardLink open with ?s=1 (s = scanned). A visitor who scanned
+    // the card sees only the profile; the QR card tools stay for the owner.
+    const isScan = new URLSearchParams(location.search).has('s');
+
     // ---------- Small pieces of the page ----------
 
     // Your own icon image wins; otherwise the logo is chosen from the link
@@ -61,21 +65,22 @@
         ${renderContact(p)}
         ${renderGallery(p.gallery)}
 
+        ${isScan ? '' : `
         <h2>QR card</h2>
         <div class="card">
           <div id="card"></div>
           <button class="btn" id="dl">Download QR card</button>
           <a class="btn alt" href="/editor.html?edit=${esc(p.slug)}">Edit profile</a>
           <div class="mut center">Scanned ${p.scan_count} times</div>
-        </div>`;
+        </div>`}`;
 
-      setupQrCard(p);
+      if (!isScan) setupQrCard(p);
     }
 
     // ---------- QR card (draw it and make it downloadable) ----------
 
     function setupQrCard(p) {
-      const canvas = makeCard(p.full_name, location.origin + '/p/' + p.slug);
+      const canvas = makeCard(p.full_name, location.origin + '/p/' + p.slug + '?s=1');
       canvas.id = 'cardimg';
       $('#card').append(canvas);
 
@@ -101,7 +106,7 @@
 
     // ---------- Start: load the profile, then show it ----------
 
-    api('GET', '/api/profile?slug=' + encodeURIComponent(slug) + '&view=1')
+    api('GET', '/api/profile?slug=' + encodeURIComponent(slug) + (isScan ? '&view=1' : ''))
       .then(renderProfile)
       .catch(showError);
   </script>
