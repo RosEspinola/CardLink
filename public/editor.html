@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit card</title><link rel="stylesheet" href="style.css"></head><body><div class="wrap">
+<a href="/">← Home</a><h1 id="ttl">Create your card</h1><div id="msg"></div>
+<div class="card">
+<button class="btn alt" id="sample" type="button">Fill sample details</button>
+<label>Full name</label><input id="name">
+<label>Tagline</label><input id="tag">
+<label>Bio</label><textarea id="bio" rows="3"></textarea>
+<label>Email</label><input id="email" type="email">
+<label>Phone</label><input id="phone" type="tel">
+<label>Profile photo</label><input id="avatar" type="file" accept="image/*">
+<label>Gallery photos (up to 6 in total)</label><input id="gal" type="file" accept="image/*" multiple>
+<div class="gal" id="old"></div><p class="mut" id="hint"></p>
+<h2>Links</h2><div id="links"></div><button class="btn alt" id="add" type="button">Add link</button>
+<label>Edit PIN (4+ characters, needed to edit later)</label><input id="pin" type="password">
+<button class="btn" id="save">Save card</button></div></div>
+<script src="common.js"></script><script>
+const slug = new URLSearchParams(location.search).get('edit');
+let keep = [];
+const SAMPLE = { name: 'Rosilito E. Espinola', tag: 'BSCS Student, Northwest Samar State University', links: [
+  ['GitHub', 'https://github.com/RosEspinola'], ['Facebook', 'https://www.facebook.com/rosilito.espinola.3'],
+  ['Instagram', 'https://www.instagram.com/itsmeeemoi'], ['Threads', 'https://www.threads.com/@itsmeeemoi'],
+  ['NWSSU Student Portal', 'https://student.nwssu-aims.ph/signin']] };
+function row(l = {}) {
+  const d = document.createElement('div'); d.className = 'row';
+  d.innerHTML = `<input placeholder="Label" value="${esc(l.label)}"><input placeholder="https://" value="${esc(l.url)}"><button class="btn alt" type="button" aria-label="Remove link">✕</button>`;
+  d.querySelector('button').onclick = () => d.remove(); $('#links').append(d);
+}
+function showOld() {
+  $('#old').innerHTML = keep.map((u, i) => `<img src="${esc(u)}" data-i="${i}" alt="Tap to remove">`).join('');
+  $('#hint').textContent = keep.length ? 'Tap a photo to remove it.' : '';
+  document.querySelectorAll('#old img').forEach(im => im.onclick = () => { keep.splice(+im.dataset.i, 1); showOld(); });
+}
+$('#add').onclick = () => row();
+$('#sample').onclick = () => { $('#name').value = SAMPLE.name; $('#tag').value = SAMPLE.tag; $('#links').innerHTML = ''; SAMPLE.links.forEach(([label, url]) => row({ label, url })); };
+if (slug) {
+  $('#ttl').textContent = 'Edit your card'; $('#sample').remove();
+  api('GET', '/api/profile?slug=' + encodeURIComponent(slug)).then(p => {
+    $('#name').value = p.full_name; $('#tag').value = p.tagline || ''; $('#bio').value = p.bio || '';
+    $('#email').value = p.email || ''; $('#phone').value = p.phone || '';
+    p.links.forEach(row); keep = p.gallery; showOld();
+  }).catch(e => $('#msg').innerHTML = `<div class="msg">${esc(e.message)}</div>`);
+} else row();
+$('#save').onclick = async () => {
+  $('#msg').innerHTML = ''; $('#save').disabled = true;
+  try {
+    const links = [...document.querySelectorAll('#links .row')].map(r => { const i = r.querySelectorAll('input'); return { label: i[0].value, url: i[1].value.trim() }; }).filter(l => l.url);
+    const af = $('#avatar').files[0], gf = [...$('#gal').files].slice(0, 6);
+    const d = await api(slug ? 'PUT' : 'POST', '/api/profile', {
+      slug, pin: $('#pin').value, full_name: $('#name').value, tagline: $('#tag').value, bio: $('#bio').value,
+      email: $('#email').value, phone: $('#phone').value, links, keep,
+      avatar: af ? await shrink(af, 500) : null, gallery: await Promise.all(gf.map(f => shrink(f))) });
+    location.href = '/p/' + d.slug + '?new=1';
+  } catch (e) { $('#msg').innerHTML = `<div class="msg">${esc(e.message)}</div>`; $('#save').disabled = false; }
+};
+</script></body></html>

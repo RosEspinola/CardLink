@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan a card</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script></head><body><div class="wrap">
+<a href="/">← Home</a><h1>Scan a card</h1><p class="mut">Point your camera at a CardLink QR code.</p>
+<div id="msg"></div><div id="reader"></div>
+<h2>Camera not working?</h2><label>Choose a photo of the QR code</label><input type="file" id="pic" accept="image/*"></div>
+<script src="common.js"></script><script>
+const qr = new Html5Qrcode('reader');
+const err = m => $('#msg').innerHTML = `<div class="msg">${esc(m)}</div>`;
+function go(text) {
+  let slug = null;
+  try { const u = new URL(text), m = u.pathname.match(/^\/p\/([a-z0-9-]+)$/); if (m && u.origin === location.origin) slug = m[1]; }
+  catch { if (/^[a-z0-9-]{3,}$/.test(text)) slug = text; }
+  if (!slug) return err('Invalid QR code. This is not a CardLink card.');
+  location.href = '/p/' + slug;
+}
+qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: 250 },
+  t => qr.stop().then(() => go(t)).catch(() => go(t)), () => {})
+  .catch(() => err('Camera is blocked or not available. Allow camera access, or choose a photo below.'));
+$('#pic').onchange = e => qr.scanFile(e.target.files[0], false).then(go)
+  .catch(() => err('Could not read a QR code in that photo. Try a clearer, closer picture.'));
+</script></body></html>

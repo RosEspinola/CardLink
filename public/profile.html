@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script></head><body><div class="wrap">
+<a href="/">← Home</a><div id="out">Loading…</div></div>
+<script src="common.js"></script><script>
+const slug = location.pathname.split('/').pop();
+api('GET', '/api/profile?slug=' + encodeURIComponent(slug) + '&view=1').then(p => {
+  document.title = p.full_name;
+  const L = p.links.map(l => `<a class="link" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${badge(l.url)}</b>${esc(l.label)}</a>`).join('');
+  const contact = (p.email ? `<a class="link" href="mailto:${esc(p.email)}"><b>@</b>${esc(p.email)}</a>` : '') + (p.phone ? `<a class="link" href="tel:${esc(p.phone)}"><b>☎</b>${esc(p.phone)}</a>` : '');
+  $('#out').innerHTML = `
+    ${p.avatar_url ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="${esc(p.full_name)}">` : ''}
+    <div class="center"><h1>${esc(p.full_name)}</h1><div class="mut">${esc(p.tagline)}</div></div>
+    ${p.bio ? `<div class="card">${esc(p.bio)}</div>` : ''}${L}${contact}
+    ${p.gallery.length ? `<h2>Photos</h2><div class="gal">${p.gallery.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>` : ''}
+    <h2>QR card</h2><div class="card"><div id="card"></div>
+    <button class="btn" id="dl">Download QR card</button>
+    <a class="btn alt" href="/editor.html?edit=${esc(p.slug)}">Edit profile</a>
+    <div class="mut center">Scanned ${p.scan_count} times</div></div>`;
+  const c = makeCard(p.full_name, location.origin + '/p/' + p.slug);
+  c.id = 'cardimg'; $('#card').append(c);
+  $('#dl').onclick = () => { const a = document.createElement('a'); a.download = p.slug + '-qr-card.png'; a.href = c.toDataURL('image/png'); a.click(); };
+  if (location.search.includes('new=1')) $('#card').scrollIntoView();
+}).catch(e => $('#out').innerHTML = `<h1>Card not found</h1><div class="msg">${esc(e.message)}</div><a class="btn" href="/scan.html">Scan again</a>`);
+</script></body></html>
