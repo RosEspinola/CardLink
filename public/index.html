@@ -1,12 +1,44 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CardLink</title><link rel="stylesheet" href="style.css"></head><body><div class="wrap">
-<h1>Tap a card.<br>Meet the person.</h1>
-<p class="mut">CardLink turns a QR card into a digital profile with photos and links.</p>
-<a class="btn" href="/scan.html">Scan a card</a>
-<a class="btn alt" href="/editor.html">Create my card</a>
-<h2>Registered cards</h2><div class="card" id="list">Loading…</div></div>
-<script src="common.js"></script><script>
-api('GET','/api/profile?list=1').then(d=>{
-  $('#list').innerHTML=d.length?d.map(p=>`<a class="who" href="/p/${esc(p.slug)}">${p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:'<i></i>'}${esc(p.full_name)}</a>`).join(''):'No cards yet. Create the first one.';
-}).catch(e=>$('#list').innerHTML=`<div class="msg">${esc(e.message)}</div>`);
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardLink</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>Tap a card.<br>Meet the person.</h1>
+    <p class="mut">CardLink turns a QR card into a digital profile with photos and links.</p>
+
+    <a class="btn" href="/scan.html">Scan a card</a>
+    <a class="btn alt" href="/editor.html">Create my card</a>
+
+    <h2>Registered cards</h2>
+    <div class="card" id="list">Loading…</div>
+  </div>
+
+  <script src="/common.js"></script>
+  <script>
+    // One row in the list: photo (or empty circle) + name, linking to the profile
+    function renderPerson(p) {
+      const photo = p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : '<i></i>';
+      return `<a class="who" href="/p/${esc(p.slug)}">${photo}${esc(p.full_name)}</a>`;
+    }
+
+    function showList(people) {
+      $('#list').innerHTML = people.length
+        ? people.map(renderPerson).join('')
+        : 'No cards yet. Create the first one.';
+    }
+
+    function showError(e) {
+      $('#list').innerHTML = `<div class="msg">${esc(e.message)}</div>`;
+    }
+
+    // Start: load all cards, then show them
+    api('GET', '/api/profile?list=1').then(showList).catch(showError);
+  </script>
+</body>
+</html>
