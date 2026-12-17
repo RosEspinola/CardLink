@@ -29,7 +29,7 @@
     function renderLinks(links) {
       return links.map(l => `
         <a class="link" href="${esc(l.url)}" target="_blank" rel="noopener">
-          <b>${l.icon ? `<img src="${esc(l.icon)}" alt="">` : badge(l.url)}</b>${esc(l.label)}
+          <b>${l.icon ? `<img src="${esc(l.icon)}" alt="">` : badge(l.url)}</b>${esc(l.label && l.label !== 'Link' ? l.label : autoLabel(l.url))}
         </a>`).join('');
     }
 

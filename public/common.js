@@ -36,6 +36,27 @@ function badge(url) {
   return '↗';
 }
 
+// ---------- Link names ----------
+// When a link has no name, build one from the address:
+// instagram.com/itsmeeemoi -> "Instagram · @itsmeeemoi"
+function autoLabel(url) {
+  let u;
+  try { u = new URL(url); } catch { return 'Link'; }
+  const host = u.hostname.replace(/^www\./, '').toLowerCase();
+  const handle = u.pathname.split('/').filter(Boolean)[0] || '';
+  const at = handle.startsWith('@') ? handle : '@' + handle;
+
+  if (host.includes('instagram')) return handle ? 'Instagram · ' + at : 'Instagram';
+  if (host.includes('threads'))   return handle ? 'Threads · ' + at : 'Threads';
+  if (host.includes('tiktok'))    return handle ? 'TikTok · ' + at : 'TikTok';
+  if (host.includes('github'))    return handle ? 'GitHub · ' + handle : 'GitHub';
+  if (host.includes('facebook'))  return 'Facebook';
+  if (host.includes('linkedin'))  return 'LinkedIn';
+  if (host.includes('youtube'))   return 'YouTube';
+  if (host.includes('nwssu'))     return 'NWSSU Student Portal';
+  return host;
+}
+
 // ---------- Photos ----------
 function shrink(file, max = 800, type = 'image/jpeg') {
   return new Promise(resolve => {
