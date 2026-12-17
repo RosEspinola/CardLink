@@ -23,14 +23,16 @@ async function api(method, url, body) {
 }
 
 // ---------- Link badges ----------
+// Real logo for known sites (files are in /icons). Other sites get a short text badge.
+const ICONS = { facebook: 'facebook', instagram: 'instagram', tiktok: 'tiktok', threads: 'threads', nwssu: 'nwssu' };
+
 function badge(url) {
   url = url.toLowerCase();
-  if (url.includes('github'))    return 'GH';
-  if (url.includes('facebook'))  return 'FB';
-  if (url.includes('instagram')) return 'IG';
-  if (url.includes('threads'))   return '@';
-  if (url.includes('linkedin'))  return 'IN';
-  if (url.includes('tiktok'))    return 'TT';
+  for (const key in ICONS) {
+    if (url.includes(key)) return `<img src="/icons/${ICONS[key]}.png" alt="">`;
+  }
+  if (url.includes('github'))   return 'GH';
+  if (url.includes('linkedin')) return 'IN';
   return '↗';
 }
 

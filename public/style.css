@@ -64,7 +64,10 @@ body.leaving { opacity: 0; transform: translateY(-10px); }
 }
 .link:hover { transform: translateX(6px); border-color: var(--acc); box-shadow: 0 8px 20px -12px var(--acc); }
 .link:active { transform: scale(.97); }
-.link b { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); font-size: .8rem; }
+.link b { flex: none; width: 44px; height: 44px; overflow: hidden; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); font-size: .8rem; }
+
+.link b:has(img) { background: none; }
+.link b img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
 /* ===== Profile ===== */
 .avatar { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; display: block; margin: 16px auto; border: 4px solid var(--card); box-shadow: 0 0 0 4px var(--acc), 0 14px 30px -10px var(--acc); animation: pop .6s ease both; }
